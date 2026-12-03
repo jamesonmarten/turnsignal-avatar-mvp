@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An independent browser demo for practicing difficult conversations with an expressive avatar.">
+  <title>Turnsignal — Face-to-face practice</title>
+  <link rel="icon" href="/signal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/signal.svg" alt="" width="34" height="34"> Turnsignal</a>
+    <span class="edition">CONVERSATION LAB <b>01</b></span>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">LIVE INTERACTION STUDY / 001</p>
+      <h1>Find your next words.</h1>
+      <p>Rehearse difficult conversations with Mira, an expressive AI practice partner.</p>
+    </div>
+    <div class="layout">
+      <section class="stage" aria-label="Avatar and controls">
+        <div class="frame" id="frame" data-phase="ready">
+          <div class="frame-top"><span><i></i><output id="phase" aria-live="polite">Ready</output></span><span>ILLUSTRATED AI</span></div>
+          <svg class="portrait" viewBox="0 0 480 420" aria-hidden="true">
+            <defs>
+              <linearGradient id="skin" x2="1" y2="1"><stop stop-color="#f8c5a0"/><stop offset="1" stop-color="#bc745a"/></linearGradient>
+              <linearGradient id="hair" x2="1" y2="1"><stop stop-color="#493329"/><stop offset="1" stop-color="#221c24"/></linearGradient>
+              <linearGradient id="coat" x2="0" y2="1"><stop stop-color="#91a292"/><stop offset="1" stop-color="#485f55"/></linearGradient>
+              <radialGradient id="halo"><stop stop-color="#dfae86" stop-opacity=".65"/><stop offset="1" stop-color="#af836a" stop-opacity="0"/></radialGradient>
+            </defs>
+            <ellipse cx="243" cy="218" rx="206" ry="192" fill="url(#halo)"/>
+            <circle cx="240" cy="215" r="151" fill="none" stroke="#f4d0aa" stroke-opacity=".22"/>
+            <circle cx="240" cy="215" r="166" fill="none" stroke="#f4d0aa" stroke-opacity=".14"/>
+            <path d="M56 420q12-71 142-104l85-3q125 31 142 107z" fill="url(#coat)"/>
+            <path d="M199 300l-20 23 62 47 58-48-22-21z" fill="#d8c6a9"/>
+            <path d="M204 268l-8 61q45 43 90-4l-10-60z" fill="url(#skin)"/>
+            <g class="head">
+              <path d="M142 164q-8-94 80-108 86-19 118 63 17 42-4 129l-29 41-139 3q-39-55-26-128z" fill="url(#hair)"/>
+              <path d="M163 181q-19-20-20 8 2 38 26 35m145-44q20-18 20 9-3 34-23 32" fill="#c9866a"/>
+              <path d="M162 169q14-3 30-29 22-29 44-41 22 42 79 60l1 48q-7 58-50 79-31 16-61-4-44-31-45-84z" fill="url(#skin)"/>
+              <path d="M148 188q-14-96 68-115 18-5 34 3-66 15-88 111m77-109q66-1 84 54 7 28-5 62l-4-33q-49-15-75-83z" fill="url(#hair)"/>
+              <path class="brows" d="M178 174q18-10 38-3m50 0q20-7 36 4" fill="none" stroke="#5d392f" stroke-linecap="round" stroke-width="4"/>
+              <g class="eyes">
+                <path d="M177 190q18-14 40 0-19 13-40 0m87 0q20-14 40 0-17 13-40 0" fill="#fff1df" stroke="#925643" stroke-width="2"/>
+                <g class="pupils" fill="#45312d"><circle cx="199" cy="189" r="6"/><circle cx="284" cy="189" r="6"/></g>
+                <path d="M201 187h.1m85 0h.1" stroke="#fff1df" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <path d="M243 184l-8 37q5 7 16 1" fill="none" stroke="#a6604d" stroke-linecap="round" stroke-width="2.5"/>
+              <path d="M176 219q12-8 24 0m84 0q12-8 23 0" fill="none" stroke="#dc826f" stroke-opacity=".65" stroke-width="6" stroke-linecap="round"/>
+              <path class="smile" d="M217 246q23 10 46-2-22 26-46 2z" fill="#a34f4d"/>
+              <ellipse class="mouth" cx="241" cy="250" rx="19" ry="11" fill="#743839"/>
+              <circle cx="159" cy="221" r="5" fill="#f1b66d"/><circle cx="320" cy="218" r="5" fill="#f1b66d"/>
+              <path d="M160 112q25-42 71-45m43 16q44 12 53 60" fill="none" stroke="#8d6150" stroke-opacity=".5" stroke-linecap="round" stroke-width="2"/>
+            </g>
+          </svg>
+          <div class="lower-third"><strong>Mira</strong><span>Practice partner</span></div>
+          <p class="cue" id="cue" aria-live="polite"></p>
+        </div>
+        <div class="controls">
+          <button type="button" class="primary" id="mic" aria-pressed="false">Start microphone</button>
+          <button type="button" id="stop" disabled>Interrupt <kbd>Esc</kbd></button>
+          <label class="sound"><input type="checkbox" id="voice" checked> Voice</label>
+        </div>
+        <p class="notice" id="notice" role="status">No camera. The browser’s speech recognition service may process microphone audio remotely.</p>
+      </section>
+      <section class="desk" aria-labelledby="desk-title">
+        <div class="desk-head"><div><p class="eyebrow">SESSION NOTES</p><h2 id="desk-title">Conversation</h2></div><button type="button" id="reset">Clear</button></div>
+        <div class="mode">
+          <label for="engine">Reply engine</label>
+          <select id="engine"><option value="practice">Scripted practice</option><option value="model">On-device AI (Chrome)</option></select>
+        </div>
+        <ol class="chat" id="chat" role="log" aria-label="Transcript"></ol>
+        <form id="compose">
+          <label class="sr-only" for="text">Your message</label>
+          <input id="text" name="text" placeholder="Type what you want to say…" maxlength="500" required>
+          <button type="submit" class="primary">Send</button>
+        </form>
+        <details class="samples"><summary>Try a practice prompt</summary><div id="samples"></div></details>
+      </section>
+    </div>
+    <section class="lab" aria-labelledby="lab-title">
+      <div>
+        <p class="eyebrow">REPRODUCIBLE TESTS</p>
+        <h2 id="lab-title">Turn-taking lab</h2>
+        <p>Silent, scripted replays. No permissions required.</p>
+        <div class="replays"><button type="button" id="pause-test">Replay a mid-thought pause</button><button type="button" id="interrupt-test">Replay an interruption</button></div>
+        <p id="replay-status" role="status"></p>
+      </div>
+      <div>
+        <p class="eyebrow">LIVE SESSION · P50</p>
+        <dl><div><dt>Input commit → text</dt><dd id="text-metric">—</dd></div><div><dt>Input commit → voice start</dt><dd id="voice-metric">—</dd></div><div><dt>Interrupt → cancel dispatch</dt><dd id="stop-metric">—</dd></div></dl>
+        <p>Replays excluded. Voice timing uses the browser’s start event, not acoustic onset.</p>
+      </div>
+    </section>
+  </main>
+  <footer><span>Independent prototype · Not affiliated with Nuance Labs</span><a href="https://github.com/jamesonmarten/turnsignal-avatar-mvp">Source and research notes ↗</a></footer>
+</body>
+</html>
