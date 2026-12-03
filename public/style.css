@@ -86,7 +86,15 @@ kbd { color: var(--muted); margin-left: .15rem; font-size: .8em; }
 .lab dl div { display: flex; gap: .5rem; justify-content: space-between; font-size: .88rem; border-bottom: 1px solid var(--line); padding: .3rem 0; }
 .lab dd { color: var(--accent); margin: 0; white-space: nowrap; font-family: ui-monospace, monospace; }
 footer { display: flex; padding: 1.2rem 0 1.6rem; gap: .7rem; flex-wrap: wrap; justify-content: space-between; }
+.video-link { display: inline-block; margin-top: .55rem; }
+.video-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; padding: 1rem; }
+.video-panel > p:not(.eyebrow) { color: var(--muted); }
+.video-form { display: grid; gap: .45rem; max-width: 24rem; }
+.video-form input { width: 100%; background: #191513; color: var(--ink); padding: .55rem .6rem; border: 1px solid var(--line); border-radius: .6rem; }
+.video-call { aspect-ratio: 16 / 9; margin-top: .65rem; background: #191513; border-radius: .8rem; overflow: hidden; }
+.video-call[hidden] { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 960px) { .video-call { aspect-ratio: 9 / 16; max-height: 85dvh; } }
 @media (max-width: 740px) {
   .layout, .lab { grid-template-columns: minmax(0, 1fr); }
   .top, main, footer { width: calc(100% - 1.6rem); }

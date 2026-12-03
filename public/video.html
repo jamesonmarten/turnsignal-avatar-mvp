@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Connect a live video avatar and evaluate natural turn-taking, speech, and visual fidelity.">
+  <title>Turnsignal — Live video</title>
+  <link rel="icon" href="/signal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/video.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/signal.svg" alt="" width="34" height="34"> Turnsignal</a>
+    <a class="edition" href="/">ILLUSTRATED LAB ↗</a>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">LIVE INTERACTION STUDY / 002</p>
+      <h1>Face-to-face video.</h1>
+      <p>Talk naturally, without push-to-talk, once you connect a Tavus video deployment.</p>
+    </div>
+    <section class="video-panel" aria-labelledby="video-title">
+      <p class="eyebrow">LIVE AI · TAVUS WEBRTC</p>
+      <h2 id="video-title">Connect a video avatar</h2>
+      <p id="video-help">Use the public deployment ID from a published Tavus <strong>Embed</strong>. Do not paste an API key. Mic audio goes to the call provider after you join. Your camera starts off; if you enable it, video also goes to Tavus. Turnsignal does not store the call.</p>
+      <form class="video-form" id="video-form">
+        <label for="deployment">Tavus Embed deployment ID</label>
+        <input id="deployment" name="deployment" autocomplete="off" spellcheck="false" maxlength="64" required aria-describedby="video-help">
+        <label for="scenario">Practice scenario</label>
+        <select id="scenario">
+          <option value="pause">Mid-sentence pause</option>
+          <option value="interrupt">Correction over speech</option>
+          <option value="cadence">Cadence and lip sync</option>
+        </select>
+        <div class="controls">
+          <button type="submit" class="primary" id="connect">Load video room</button>
+          <button type="button" id="disconnect" disabled>Disconnect</button>
+        </div>
+      </form>
+      <p class="notice" id="video-status" role="status">No deployment connected. The illustration is not used in this mode.</p>
+      <div id="video-call" class="video-call" hidden></div>
+      <noscript><p>JavaScript is required to load the video room.</p></noscript>
+    </section>
+    <section class="lab" aria-labelledby="quality-title">
+      <div>
+        <p class="eyebrow">LISTEN AND WATCH</p>
+        <h2 id="quality-title">Quality check</h2>
+        <p id="scenario-instructions"></p>
+        <p>Watch for lip-sync drift, frozen expressions, and frame jumps. Listen for clipped words, clicks, echo, or unnatural stress. Run the same prompts with a human over the same connection for comparison.</p>
+      </div>
+      <div>
+        <p class="eyebrow">PROVIDER SIGNALS · BROWSER ARRIVAL</p>
+        <dl><div><dt>Reply gap (p50 / p95)</dt><dd id="reply-gap">—</dd></div><div><dt>Barge-in stop (p50 / p95)</dt><dd id="barge-gap">—</dd></div></dl>
+        <p>These are speaking-event timings, not measured sound or lip sync. An empty metric means no matching event pair was observed.</p>
+      </div>
+    </section>
+  </main>
+  <footer><span>AI video · Not a human caller</span><a href="https://github.com/jamesonmarten/turnsignal-avatar-mvp#live-video-pilot">Provider setup and test plan ↗</a></footer>
+</body>
+</html>

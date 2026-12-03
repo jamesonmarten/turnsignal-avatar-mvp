@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { deploymentId, speakingMetrics } from '../public/video-quality.mjs';
+
+function event(metrics, action, role, time, interrupted = false) {
+  metrics.observe({
+    event_type: `conversation.${action}_speaking`,
+    properties: { role, interrupted },
+  }, time);
+}
+
+test('only a public embed deployment ID can initialize the player', () => {
+  const valid = 'd1234567890abcdef';
+  assert.equal(deploymentId(` ${valid} `), valid);
+  for (const invalid of ['p22f53b7b4b9', '', 'd123', `${valid}/anything`, `https://example.com/${valid}`, 'sk_1234567890abcdef']) {
+    assert.equal(deploymentId(invalid), null);
+  }
+});
+
+test('reply gap counts one PAL start per user turn and ignores greeting and legacy duplicates', () => {
+  const metrics = speakingMetrics();
+  event(metrics, 'started', 'pal', 0);
+  event(metrics, 'stopped', 'pal', 100);
+  event(metrics, 'started', 'user', 200);
+  event(metrics, 'stopped', 'user', 500);
+  event(metrics, 'started', 'replica', 695);
+  event(metrics, 'started', 'pal', 700);
+  event(metrics, 'stopped', 'pal', 900);
+  event(metrics, 'started', 'pal', 1000);
+  assert.deepEqual(metrics.results(), { reply: { p50: 200, p95: 200, count: 1 }, barge: null });
+});
+
+test('barge-in is measured only when overlapping speech ends with a provider interruption', () => {
+  const metrics = speakingMetrics();
+  for (const [at, delay, interrupted] of [[0, 40, false], [1000, 120, true], [2000, 180, true]]) {
+    event(metrics, 'started', 'pal', at);
+    event(metrics, 'started', 'user', at + 50);
+    event(metrics, 'stopped', 'pal', at + 50 + delay, interrupted);
+    event(metrics, 'stopped', 'user', at + 350);
+  }
+  assert.deepEqual(metrics.results(), { reply: { p50: 650, p95: 650, count: 2 }, barge: { p50: 150, p95: 180, count: 2 } });
+});
+
+test('a short backchannel fully inside PAL speech is not a reply gap sample', () => {
+  const metrics = speakingMetrics();
+  event(metrics, 'started', 'pal', 0);
+  event(metrics, 'started', 'user', 200);
+  event(metrics, 'stopped', 'user', 300);
+  event(metrics, 'stopped', 'pal', 450);
+  event(metrics, 'started', 'pal', 600);
+  assert.deepEqual(metrics.results(), { reply: null, barge: null });
+});

@@ -11,6 +11,19 @@ Turnsignal is an independent browser prototype for practicing difficult conversa
 
 Voice playback uses a local English system voice. The browser's microphone recognition service may process audio remotely; Turnsignal does not upload microphone recordings itself. Chat and timing samples are kept in page memory; **Clear** resets them. Timing uses the median of up to 50 samples: input commit to rendered reply, input commit to the speech engine's start event, and interrupt to synchronous cancellation dispatch. The first two do not include upstream speech recognition; the last is not measured speaker silence.
 
+## Live video pilot
+
+Open [Live video](https://turnsignal-avatar-mvp.vercel.app/video.html). This is separate from the illustrated lab: video, voice, device checks, and turn-taking come from a Tavus real-time WebRTC call. The launcher does not accept a vendor key, does not create a call until the user presses the provider's Start button, and does not record media or transcripts. The visitor's camera starts off; it can be enabled in the player with browser permission.
+
+1. In [Tavus PAL Maker](https://maker.tavus.io/dev), select a stock or consented, fully tuned Phoenix face. For speech start with a Tavus-managed voice; if using your own ElevenLabs voice, configure `external_voice_id`, `tts_engine: elevenlabs`, and an ElevenLabs model in [the PAL voice settings](https://docs.tavus.io/sections/conversational-video-interface/pal/tts.md). Keep private-voice credentials in the provider's own settings. Compare the managed voice and ElevenLabs on identical prompts rather than assuming either sounds better.
+2. Use the full pipeline, Sparrow-2, medium turn-taking patience, and medium interruptibility as a baseline. Raise interruptibility only if deliberate corrections fail; retest “mm-hmm” and room noise before keeping the change. Camera-based voice isolation is not used when the visitor's camera is off.
+3. Publish an **Embed** deployment, allow `https://turnsignal-avatar-mvp.vercel.app`, set duration and daily caps, and enable bot protection on public deployments. Disable recording and per-visitor memory in the provider settings. Paste only the public `deployment_id` on the video page. The ID is not saved by Turnsignal.
+4. Run the three in-app scenarios plus short backchannels and a noisy-room repeat. Use headphones and a normal network, then repeat on a degraded network. Compare against a human call with the same prompts, devices, and connection.
+
+### Realism release gate
+
+Use at least 20 clean reply transitions and 20 deliberate interruptions per candidate configuration. Time decoded or recorded audio, not the browser speaking events shown by the app. If recording is used for testing, obtain explicit consent. As starting engineering targets, require clean reply-gap p95 at or below 900 ms, intentional barge-in stop p95 at or below 400 ms, no premature answers in the tested one-second unfinished-thought pauses, and no clipped speech or visible persistent lip-sync drift. Have multiple reviewers compare randomized human and AI clips for visual artifacts, audio defects, and cadence. Disclose that the product is AI; do not claim indistinguishability from a small sample or a pass on the latency targets. These are proposed gates, **not measured results**. A real provisioned room and live participants are required to evaluate them.
+
 ## What the public evidence shows
 
 | Evidence | What it establishes | MVP decision |
@@ -32,4 +45,4 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory public
 node --test test/*.test.mjs
 ```
 
-Open `http://127.0.0.1:4173`. Validate both replay completions, a typed correction, Escape during voice playback, the microphone permission-denied path, and the optional model unavailable path. Check reduced motion and a narrow viewport. `vercel.json` configures static hosting with `public/` as the output directory.
+Open `http://127.0.0.1:4173`. Validate both replay completions, a typed correction, Escape during voice playback, the microphone permission-denied path, and the optional model unavailable path. Check reduced motion and a narrow viewport. `vercel.json` configures static hosting with `public/` as the output directory and gives only the live video page access to the provider SDK.
