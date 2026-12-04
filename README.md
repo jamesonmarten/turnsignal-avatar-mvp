@@ -15,6 +15,8 @@ Voice playback uses a local English system voice. The browser's microphone recog
 
 Open [Live video](https://turnsignal-avatar-mvp.vercel.app/video.html), choose a scenario, and select **Load video room**. Mira’s public Embed ID is prefilled. This is separate from the illustrated lab: video, voice, device checks, and turn-taking come from a Tavus real-time WebRTC call. The launcher does not accept a vendor key, does not create a call until the user presses the provider's Start button, and does not record media or transcripts. The visitor's camera starts off; it can be enabled in the player with browser permission.
 
+The pinned Tavus embed's Daily call loader evaluates the fetched call-machine bundle. The Vercel policy permits this only on `/video.html`; the illustrated lab retains its stricter policy.
+
 1. In [Tavus PAL Maker](https://maker.tavus.io/dev), select a stock or consented, fully tuned Phoenix face. For speech start with a Tavus-managed voice; if using your own ElevenLabs voice, configure `external_voice_id`, `tts_engine: elevenlabs`, and an ElevenLabs model in [the PAL voice settings](https://docs.tavus.io/sections/conversational-video-interface/pal/tts.md). Keep private-voice credentials in the provider's own settings. Compare the managed voice and ElevenLabs on identical prompts rather than assuming either sounds better.
 2. Use the full pipeline, Sparrow-2, medium turn-taking patience, and medium interruptibility as a baseline. Raise interruptibility only if deliberate corrections fail; retest “mm-hmm” and room noise before keeping the change. Camera-based voice isolation is not used when the visitor's camera is off.
 3. Publish an **Embed** deployment, allow `https://turnsignal-avatar-mvp.vercel.app`, set duration and daily caps, and enable bot protection on public deployments. Disable recording and per-visitor memory in the provider settings. Paste only the public `deployment_id` on the video page. The ID is not saved by Turnsignal.
@@ -25,6 +27,8 @@ For a no-account reference, the video page links to the [public call demo from t
 ### Realism release gate
 
 Use at least 20 clean reply transitions and 20 deliberate interruptions per candidate configuration. Time decoded or recorded audio, not the browser speaking events shown by the app. If recording is used for testing, obtain explicit consent. As starting engineering targets, require clean reply-gap p95 at or below 900 ms, intentional barge-in stop p95 at or below 400 ms, no premature answers in the tested one-second unfinished-thought pauses, and no clipped speech or visible persistent lip-sync drift. Have multiple reviewers compare randomized human and AI clips for visual artifacts, audio defects, and cadence. Disclose that the product is AI; do not claim indistinguishability from a small sample or a pass on the latency targets. These are proposed gates, **not measured results**. A real provisioned room and live participants are required to evaluate them.
+
+For lip sync, use the audio and video from the same playback recording. Step through repeated P and B releases and compare the first frame where the lips open with the audible burst on the waveform. Log the signed offset (audio minus video) for each usable token, including early and late in the call and after an interruption. Target a mismatch of no more than one captured video frame per token and no visible drift. WebRTC connection, decoded media tracks, and speaking-event timestamps do not establish lip sync.
 
 ## What the public evidence shows
 
