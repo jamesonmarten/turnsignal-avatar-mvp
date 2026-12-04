@@ -11,6 +11,10 @@ export const scenarios = {
     instructions: 'Ask for a short response using “Friday at five,” “PPM,” and “we’ll make it work.” Watch the mouth on P, M, and F sounds and listen for natural stress and clean consonants.',
     context: 'The visitor is testing voice cadence and audiovisual sync. If asked, use their provided phrases naturally in a short workplace reply.',
   },
+  camera: {
+    instructions: 'With your camera off, ask what you are holding. The avatar should say it cannot see it. Turn on the camera and show two different objects, one at a time. Ask for the current object and color without naming them.',
+    context: 'The visitor is testing camera understanding. Describe the current object and its color only when supported by live visual observations. Say when you cannot see or identify the object. Do not infer the answer from prior turns.',
+  },
 };
 
 export function deploymentId(input) {

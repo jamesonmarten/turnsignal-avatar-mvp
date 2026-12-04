@@ -112,6 +112,11 @@ form.addEventListener('submit', async event => {
       current.connected = false;
       status.textContent = 'Call ended. Review the quality check and timing samples below.';
     });
+    on('mode-change', detail => {
+      if (detail?.mode === 'unavailable') {
+        status.textContent = 'This call could not start. Check the message in the player for details.';
+      }
+    });
     on('error', detail => {
       clearTimeout(current.timer);
       status.textContent = detail?.code === 'MICROPHONE_BLOCKED_BY_PAGE'

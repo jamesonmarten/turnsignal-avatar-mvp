@@ -1,6 +1,6 @@
 # Turnsignal
 
-Turnsignal is an independent browser prototype for practicing difficult conversations. Mira is an original illustrated AI practice partner, not a reconstruction of Emma or Nora. The demo has no app backend, accounts, camera access, or stored transcripts.
+Turnsignal is an independent browser prototype for practicing difficult conversations, not a reconstruction of Emma or Nora. The illustrated lab has no app backend, accounts, camera access, or stored transcripts. The separate live video pilot uses Tavus for browser calls and optional camera sharing.
 
 ## Try it
 
@@ -18,7 +18,7 @@ Open [Live video](https://turnsignal-avatar-mvp.vercel.app/video.html), choose a
 1. In [Tavus PAL Maker](https://maker.tavus.io/dev), select a stock or consented, fully tuned Phoenix face. For speech start with a Tavus-managed voice; if using your own ElevenLabs voice, configure `external_voice_id`, `tts_engine: elevenlabs`, and an ElevenLabs model in [the PAL voice settings](https://docs.tavus.io/sections/conversational-video-interface/pal/tts.md). Keep private-voice credentials in the provider's own settings. Compare the managed voice and ElevenLabs on identical prompts rather than assuming either sounds better.
 2. Use the full pipeline, Sparrow-2, medium turn-taking patience, and medium interruptibility as a baseline. Raise interruptibility only if deliberate corrections fail; retest “mm-hmm” and room noise before keeping the change. Camera-based voice isolation is not used when the visitor's camera is off.
 3. Publish an **Embed** deployment, allow `https://turnsignal-avatar-mvp.vercel.app`, set duration and daily caps, and enable bot protection on public deployments. Disable recording and per-visitor memory in the provider settings. Paste only the public `deployment_id` on the video page. The ID is not saved by Turnsignal.
-4. Run the three in-app scenarios plus short backchannels and a noisy-room repeat. Use headphones and a normal network, then repeat on a degraded network. Compare against a human call with the same prompts, devices, and connection.
+4. Run the in-app scenarios plus short backchannels and a noisy-room repeat. Use headphones and a normal network, then repeat on a degraded network. Compare against a human call with the same prompts, devices, and connection. For camera understanding, test with the camera off first, then enable it and show two unannounced objects in sequence. Check that the PAL accurately describes the current object and color without using details from the previous turn. An enabled camera or local preview alone does not demonstrate that the PAL understood the video.
 
 For a no-account reference, the video page links to the [public call demo from the LiveAvatar documentation](https://docs.liveavatar.com/). It runs separately and does not use Turnsignal's scenario configuration, voice, or timing instrumentation.
 

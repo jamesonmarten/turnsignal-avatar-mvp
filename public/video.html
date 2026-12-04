@@ -23,7 +23,7 @@
     <section class="video-panel" aria-labelledby="video-title">
       <p class="eyebrow">LIVE AI · TAVUS WEBRTC</p>
       <h2 id="video-title">Connect a video avatar</h2>
-      <p id="video-help">Mira’s room is selected. You can also use the public deployment ID from another Tavus <strong>Embed</strong>. Do not paste an API key. Mic audio goes to Tavus when you join. Your camera starts off; if you enable it, video also goes to Tavus. Turnsignal does not store the call.</p>
+      <p id="video-help">Mira’s room is selected. You can also use the public deployment ID from another Tavus <strong>Embed</strong>. Do not paste an API key. Mic audio goes to Tavus when you join. Your camera starts off. Enable it in the call and grant browser permission to share video with Tavus for the camera test. Turnsignal does not store the call.</p>
       <p class="notice">No deployment yet? <a href="https://embed.liveavatar.com/v1/07982fc2-b9ed-46a6-9b84-3eb1f8f04781" target="_blank" rel="noopener noreferrer">Open LiveAvatar’s public reference call ↗</a>. It is a separate provider demo, not Turnsignal.</p>
       <form class="video-form" id="video-form">
         <label for="deployment">Tavus Embed deployment ID</label>
@@ -33,6 +33,7 @@
           <option value="pause">Mid-sentence pause</option>
           <option value="interrupt">Correction over speech</option>
           <option value="cadence">Cadence and lip sync</option>
+          <option value="camera">Camera understanding</option>
         </select>
         <div class="controls">
           <button type="submit" class="primary" id="connect">Load video room</button>
