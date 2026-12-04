@@ -6,8 +6,56 @@ const input = $('deployment');
 const scenario = $('scenario');
 const container = $('video-call');
 const status = $('video-status');
+const deviceStatus = $('device-status');
+const deviceButtons = [$('check-mic'), $('check-camera')];
 let session;
 let sdk;
+
+async function checkDevice(kind) {
+  const microphone = kind === 'microphone';
+  deviceButtons.forEach(button => { button.disabled = true; });
+  $('connect').disabled = true;
+  deviceStatus.textContent = `Requesting ${kind} access for a local check…`;
+  let stream;
+  let audio;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('Media capture unavailable', 'NotSupportedError');
+    if (microphone) audio = new AudioContext();
+    stream = await navigator.mediaDevices.getUserMedia(microphone ? { audio: true } : { video: true });
+    if (!microphone) {
+      deviceStatus.textContent = 'Camera capture works locally. In the call, select Enable camera. This check does not verify that Mira can interpret the video.';
+      return;
+    }
+    await audio.resume();
+    const analyser = audio.createAnalyser();
+    audio.createMediaStreamSource(stream).connect(analyser);
+    const samples = new Float32Array(analyser.fftSize);
+    deviceStatus.textContent = 'Speak normally now. Checking for a microphone signal…';
+    const deadline = performance.now() + 3500;
+    while (performance.now() < deadline) {
+      analyser.getFloatTimeDomainData(samples);
+      if (samples.some(sample => Math.abs(sample) >= 0.02)) {
+        deviceStatus.textContent = 'Microphone signal detected locally. In the call, check that the mic is unmuted. This does not verify that Mira heard you.';
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    deviceStatus.textContent = 'No microphone signal detected. Check the selected input and physical mute in your system sound settings, then try again.';
+  } catch (error) {
+    if (error.name === 'NotAllowedError') {
+      deviceStatus.textContent = `${kind === 'camera' ? 'Camera' : 'Microphone'} access was denied. Allow it in this site’s browser permissions and your system privacy settings, then retry.`;
+    } else if (error.name === 'NotFoundError') {
+      deviceStatus.textContent = `No ${kind} was found. Connect or enable one in your system settings, then retry.`;
+    } else {
+      deviceStatus.textContent = `Could not check the ${kind}: ${error.message}`;
+    }
+  } finally {
+    stream?.getTracks().forEach(track => track.stop());
+    deviceButtons.forEach(button => { button.disabled = false; });
+    $('connect').disabled = false;
+    if (audio) await audio.close();
+  }
+}
 
 function loadEmbed() {
   if (customElements.get('tavus-embed')) return Promise.resolve();
@@ -39,6 +87,7 @@ function loadEmbed() {
 
 function busy(value) {
   input.disabled = scenario.disabled = $('connect').disabled = value;
+  deviceButtons.forEach(button => { button.disabled = value; });
   $('disconnect').disabled = !value;
 }
 
@@ -143,6 +192,8 @@ function showScenario() {
 }
 
 scenario.addEventListener('change', showScenario);
+deviceButtons[0].addEventListener('click', () => void checkDevice('microphone'));
+deviceButtons[1].addEventListener('click', () => void checkDevice('camera'));
 showScenario();
 $('disconnect').addEventListener('click', () => void disconnect());
 window.addEventListener('pagehide', () => { if (session) void disconnect(); });

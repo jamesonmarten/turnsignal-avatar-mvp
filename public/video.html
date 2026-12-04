@@ -41,6 +41,11 @@
         </div>
       </form>
       <p class="notice" id="video-status" role="status">No deployment connected. The illustration is not used in this mode.</p>
+      <div class="controls">
+        <button type="button" id="check-mic">Check microphone locally</button>
+        <button type="button" id="check-camera">Check camera locally</button>
+      </div>
+      <p class="notice" id="device-status" role="status">Device checks do not send media to Tavus.</p>
       <div id="video-call" class="video-call" hidden></div>
       <noscript><p>JavaScript is required to load the video room.</p></noscript>
     </section>
