@@ -12,7 +12,9 @@ function event(metrics, action, role, time, interrupted = false) {
 test('only a public embed deployment ID can initialize the player', () => {
   const valid = 'd1234567890abcdef';
   assert.equal(deploymentId(` ${valid} `), valid);
-  for (const invalid of ['p22f53b7b4b9', '', 'd123', `${valid}/anything`, `https://example.com/${valid}`, 'sk_1234567890abcdef']) {
+  const uuid = 'ac436b69-1b9f-45a1-9c79-12b313b9bade';
+  assert.equal(deploymentId(uuid), uuid);
+  for (const invalid of ['p22f53b7b4b9', '', 'd123', `${valid}/anything`, `https://example.com/${valid}`, 'sk_1234567890abcdef', `${uuid}extra`]) {
     assert.equal(deploymentId(invalid), null);
   }
 });
