@@ -5,6 +5,7 @@ const form = $('video-form');
 const input = $('deployment');
 const scenario = $('scenario');
 const nickname = $('nickname');
+const remember = $('remember');
 const container = $('video-call');
 const status = $('video-status');
 const deviceStatus = $('device-status');
@@ -87,7 +88,7 @@ function loadEmbed() {
 }
 
 function busy(value) {
-  input.disabled = scenario.disabled = nickname.disabled = $('connect').disabled = value;
+  input.disabled = scenario.disabled = nickname.disabled = remember.disabled = $('connect').disabled = value;
   deviceButtons.forEach(button => { button.disabled = value; });
   $('disconnect').disabled = !value;
 }
@@ -128,6 +129,7 @@ form.addEventListener('submit', async event => {
   }
   const current = { metrics: speakingMetrics(), connected: false };
   const { context, greeting } = conversationOptions(scenario.value, nickname.value);
+  const memoryEnabled = remember.checked;
   session = current;
   busy(true);
   renderMetrics(current.metrics);
@@ -142,7 +144,7 @@ form.addEventListener('submit', async event => {
     if (greeting) embed.setAttribute('custom-greeting', greeting);
     embed.setAttribute('camera-on-start', 'off');
     embed.setAttribute('override-config', JSON.stringify({
-      customization: { conversation: { unique_memory_tag: false } },
+      customization: { conversation: { unique_memory_tag: memoryEnabled } },
     }));
 
     function on(event, handler) {

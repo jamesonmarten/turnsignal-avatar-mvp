@@ -90,7 +90,8 @@ footer { display: flex; padding: 1.2rem 0 1.6rem; gap: .7rem; flex-wrap: wrap; j
 .video-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; padding: 1rem; }
 .video-panel > p:not(.eyebrow) { color: var(--muted); }
 .video-form { display: grid; gap: .45rem; max-width: 24rem; }
-.video-form input { width: 100%; background: #191513; color: var(--ink); padding: .55rem .6rem; border: 1px solid var(--line); border-radius: .6rem; }
+.video-form input:not([type="checkbox"]) { width: 100%; background: #191513; color: var(--ink); padding: .55rem .6rem; border: 1px solid var(--line); border-radius: .6rem; }
+.video-form input[type="checkbox"] { accent-color: var(--accent); }
 .video-call { aspect-ratio: 16 / 9; margin-top: .65rem; background: #191513; border-radius: .8rem; overflow: hidden; }
 .video-call[hidden] { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
