@@ -13,6 +13,8 @@ Voice playback uses a local English system voice. The browser's microphone recog
 
 ## Live video pilot
 
+Casual conversation is the default. Enter an optional nickname (for example, `Big Daddy`) before loading the room to use it in Mira’s greeting and conversation. The nickname is sent to Tavus for the call, not saved by Turnsignal. Workplace practice remains available as a separate mode.
+
 Open [Live video](https://turnsignal-avatar-mvp.vercel.app/video.html), choose a scenario, and select **Load video room**. Mira’s public Embed ID is prefilled. This is separate from the illustrated lab: video, voice, device checks, and turn-taking come from a Tavus real-time WebRTC call. The launcher does not accept a vendor key, does not create a call until the user presses the provider's Start button, and does not record media or transcripts. The visitor's camera starts off; it can be enabled in the player with browser permission.
 
 The pinned Tavus embed's Daily call loader evaluates the fetched call-machine bundle. The Vercel policy permits this only on `/video.html`; the illustrated lab retains its stricter policy.

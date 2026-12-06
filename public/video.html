@@ -28,8 +28,11 @@
       <form class="video-form" id="video-form">
         <label for="deployment">Tavus Embed deployment ID</label>
         <input id="deployment" name="deployment" value="c4b9476c-6e50-49e1-8103-3058c3a81336" autocomplete="off" spellcheck="false" maxlength="64" required aria-describedby="video-help">
-        <label for="scenario">Practice scenario</label>
+        <label for="nickname">What should Mira call you? (optional)</label>
+        <input id="nickname" type="text" maxlength="40" placeholder="Big Daddy">
+        <label for="scenario">Conversation mode</label>
         <select id="scenario">
+          <option value="casual">Casual conversation</option>
           <option value="pause">Mid-sentence pause</option>
           <option value="interrupt">Correction over speech</option>
           <option value="cadence">Cadence and lip sync</option>

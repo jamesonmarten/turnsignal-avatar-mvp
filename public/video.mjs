@@ -1,9 +1,10 @@
-import { deploymentId, scenarios, speakingMetrics } from './video-quality.mjs';
+import { conversationOptions, deploymentId, scenarios, speakingMetrics } from './video-quality.mjs';
 
 const $ = id => document.getElementById(id);
 const form = $('video-form');
 const input = $('deployment');
 const scenario = $('scenario');
+const nickname = $('nickname');
 const container = $('video-call');
 const status = $('video-status');
 const deviceStatus = $('device-status');
@@ -86,7 +87,7 @@ function loadEmbed() {
 }
 
 function busy(value) {
-  input.disabled = scenario.disabled = $('connect').disabled = value;
+  input.disabled = scenario.disabled = nickname.disabled = $('connect').disabled = value;
   deviceButtons.forEach(button => { button.disabled = value; });
   $('disconnect').disabled = !value;
 }
@@ -126,6 +127,7 @@ form.addEventListener('submit', async event => {
     return;
   }
   const current = { metrics: speakingMetrics(), connected: false };
+  const { context, greeting } = conversationOptions(scenario.value, nickname.value);
   session = current;
   busy(true);
   renderMetrics(current.metrics);
@@ -136,7 +138,8 @@ form.addEventListener('submit', async event => {
     const embed = document.createElement('tavus-embed');
     current.embed = embed;
     embed.setAttribute('deployment-id', id);
-    embed.setAttribute('conversational-context', scenarios[scenario.value].context);
+    embed.setAttribute('conversational-context', context);
+    if (greeting) embed.setAttribute('custom-greeting', greeting);
     embed.setAttribute('camera-on-start', 'off');
     embed.setAttribute('override-config', JSON.stringify({
       customization: { conversation: { unique_memory_tag: false } },

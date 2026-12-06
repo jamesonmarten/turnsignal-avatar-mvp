@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deploymentId, speakingMetrics } from '../public/video-quality.mjs';
+import { conversationOptions, deploymentId, speakingMetrics } from '../public/video-quality.mjs';
+
+test('uses the chosen nickname in the greeting and context without changing the selected mode', () => {
+  const casual = conversationOptions('casual', ' Big Daddy ');
+  assert.match(casual.context, /not a workplace exercise/);
+  assert.match(casual.context, /chosen nickname is "Big Daddy"/);
+  assert.equal(casual.greeting, 'Hey, Big Daddy! I’m Mira, your AI conversation partner.');
+  const practice = conversationOptions('pause', '  ');
+  assert.equal(practice.greeting, undefined);
+  assert.match(practice.context, /deadline discussion/);
+});
 
 function event(metrics, action, role, time, interrupted = false) {
   metrics.observe({
