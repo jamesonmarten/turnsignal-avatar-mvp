@@ -1,4 +1,4 @@
-import { conversationOptions, deploymentId, scenarios, speakingMetrics } from './video-quality.mjs';
+import { avatars, conversationOptions, deploymentId, scenarios, speakingMetrics } from './video-quality.mjs';
 
 const $ = id => document.getElementById(id);
 const form = $('video-form');
@@ -6,6 +6,11 @@ const input = $('deployment');
 const scenario = $('scenario');
 const nickname = $('nickname');
 const remember = $('remember');
+const cameraOn = $('camera-on');
+const captions = $('captions');
+const avatarInputs = [...document.querySelectorAll('input[name="avatar"]')];
+const advanced = form.querySelector('details');
+const selectedAvatar = () => avatarInputs.find(radio => radio.checked)?.value ?? 'mira';
 const container = $('video-call');
 const status = $('video-status');
 const deviceStatus = $('device-status');
@@ -88,7 +93,8 @@ function loadEmbed() {
 }
 
 function busy(value) {
-  input.disabled = scenario.disabled = nickname.disabled = remember.disabled = $('connect').disabled = value;
+  input.disabled = scenario.disabled = nickname.disabled = remember.disabled = cameraOn.disabled = captions.disabled = $('connect').disabled = value;
+  avatarInputs.forEach(radio => { radio.disabled = value; });
   deviceButtons.forEach(button => { button.disabled = value; });
   $('disconnect').disabled = !value;
 }
@@ -121,19 +127,26 @@ async function disconnect(message = 'Video room disconnected.') {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (session) return;
+  const avatarKey = selectedAvatar();
+  const avatar = avatars[avatarKey];
   const id = deploymentId(input.value);
   if (!id) {
-    status.textContent = 'Enter a public Tavus Embed deployment ID (not a URL, PAL ID, or API key).';
+    advanced.open = true;
+    status.textContent = input.value.trim()
+      ? 'Enter a public Tavus Embed deployment ID (not a URL, PAL ID, or API key).'
+      : `${avatar.name} needs a Tavus deployment. Publish an Embed with a ${avatarKey === 'cole' ? 'male' : 'female'} face in PAL Maker, then paste its deployment ID here.`;
     input.focus();
     return;
   }
   const current = { metrics: speakingMetrics(), connected: false };
-  const { context, greeting } = conversationOptions(scenario.value, nickname.value);
+  const { context, greeting } = conversationOptions(scenario.value, nickname.value, avatarKey);
   const memoryEnabled = remember.checked;
+  const camera = cameraOn.checked && scenario.value !== 'camera';
+  const showCaptions = captions.checked;
   session = current;
   busy(true);
   renderMetrics(current.metrics);
-  status.textContent = 'Loading the Tavus video player…';
+  status.textContent = `Connecting to ${avatar.name}…`;
   try {
     await loadEmbed();
     if (session !== current) return;
@@ -141,10 +154,17 @@ form.addEventListener('submit', async event => {
     current.embed = embed;
     embed.setAttribute('deployment-id', id);
     embed.setAttribute('conversational-context', context);
-    if (greeting) embed.setAttribute('custom-greeting', greeting);
-    embed.setAttribute('camera-on-start', 'off');
+    embed.setAttribute('custom-greeting', greeting);
+    embed.setAttribute('camera-on-start', camera ? 'on' : 'off');
     embed.setAttribute('override-config', JSON.stringify({
-      customization: { conversation: { unique_memory_tag: memoryEnabled } },
+      customization: {
+        show_haircheck: false,
+        conversation: {
+          unique_memory_tag: memoryEnabled,
+          enable_closed_captions: showCaptions,
+          closed_captions_on_by_default: showCaptions,
+        },
+      },
     }));
 
     function on(event, handler) {
@@ -154,13 +174,14 @@ form.addEventListener('submit', async event => {
     }
     on('ready', () => {
       clearTimeout(current.timer);
-      status.textContent = 'Room ready. Use the player’s Start button to check devices and join.';
+      status.textContent = `Joining ${avatar.name}… allow microphone${camera ? ' and camera' : ''} access if asked, or press Start in the player.`;
+      if (typeof embed.startConversation === 'function') embed.startConversation();
     });
     on('conversation-started', () => {
       current.connected = true;
       current.metrics = speakingMetrics();
       renderMetrics(current.metrics);
-      status.textContent = 'Live call connected. Speak naturally; no push-to-talk required.';
+      status.textContent = `Live with ${avatar.name}. Just talk; interrupt anytime.`;
     });
     on('conversation-ended', () => {
       current.connected = false;
@@ -175,7 +196,9 @@ form.addEventListener('submit', async event => {
       clearTimeout(current.timer);
       status.textContent = detail?.code === 'MICROPHONE_BLOCKED_BY_PAGE'
         ? 'The browser blocked the microphone. Check site permissions before joining.'
-        : 'Tavus could not load or start this room. Check the ID, allowed origin, call limits, and any message in the player.';
+        : detail?.message
+          ? `Tavus could not start the call: ${detail.message}`
+          : 'Tavus could not load or start this room. Check the ID, allowed origin, call limits, and any message in the player.';
     });
     on('protocol-message', detail => {
       if (!current.connected) return;
@@ -192,11 +215,17 @@ form.addEventListener('submit', async event => {
   }
 });
 
+function showAvatar() {
+  input.value = avatars[selectedAvatar()].deploymentId;
+}
+
 function showScenario() {
   $('scenario-instructions').textContent = scenarios[scenario.value].instructions;
 }
 
 scenario.addEventListener('change', showScenario);
+avatarInputs.forEach(radio => radio.addEventListener('change', showAvatar));
+showAvatar();
 deviceButtons[0].addEventListener('click', () => void checkDevice('microphone'));
 deviceButtons[1].addEventListener('click', () => void checkDevice('camera'));
 showScenario();

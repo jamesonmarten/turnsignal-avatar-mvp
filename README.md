@@ -13,20 +13,30 @@ Voice playback uses a local English system voice. The browser's microphone recog
 
 ## Live video pilot
 
-Casual conversation is the default. Enter an optional nickname (for example, `Big Daddy`) before loading the room to use it in Mira’s greeting and conversation. The nickname is sent to Tavus for the call, not saved by Turnsignal. Workplace practice remains available as a separate mode.
+Open [Live video](https://turnsignal-avatar-mvp.vercel.app/video.html), pick **Mira** (female) or **Cole** (male), optionally enter a nickname, and press **Start call**. One click loads the Tavus room and joins it; the provider's separate device-check screen is skipped. **Let them see me** (on by default) starts your camera so the avatar can react to what it sees. **Show captions** and **Remember me across calls** are opt-in. The deployment ID, test modes and local mic/camera checks are under **Advanced**.
 
-**Let Mira remember me** is off by default. When checked before loading the room, the player uses Tavus's anonymous browser-specific memory for that deployment. Check it on a later visit to reuse that memory in the same browser. Leaving it unchecked does not attach a memory store and does not erase any existing Tavus memories.
+Every call sends the avatar a context that names it and asks it to:
+- speak candidly and never deflect political or controversial topics, including Israel/Palestine and Gaza, Taiwan and China;
+- give direct opinions with sources, stating findings such as the 2025 UN Commission of Inquiry's genocide conclusion plainly;
+- use live camera observations naturally without guessing;
+- keep replies short and stop when interrupted.
 
-Open [Live video](https://turnsignal-avatar-mvp.vercel.app/video.html), choose a scenario, and select **Load video room**. Mira’s public Embed ID is prefilled. This is separate from the illustrated lab: video, voice, device checks, and turn-taking come from a Tavus real-time WebRTC call. The launcher does not accept a vendor key, does not create a call until the user presses the provider's Start button, and does not record media or transcripts. The visitor's camera starts off; it can be enabled in the player with browser permission.
+The text is `candor` in [public/video-quality.mjs](public/video-quality.mjs); edit it there.
+
+The page can only set context, greeting, camera-on-start, captions and memory. **Face, voice, lip sync, camera perception, LLM and guardrails are set per deployment in Tavus**, so finish setup there:
+
+1. **Male avatar.** In [PAL Maker](https://maker.tavus.io/dev), create a second PAL with a stock or consented male Phoenix face and a matching male voice. Publish it as an **Embed** deployment that allows `https://turnsignal-avatar-mvp.vercel.app`. Paste its public deployment ID into `avatars.cole.deploymentId` in [public/video-quality.mjs](public/video-quality.mjs). Until then, choosing Cole asks for the ID under Advanced.
+2. **Lip sync and smoothness.** Use the newest Phoenix replica model available and the full pipeline. Use Sparrow turn-taking with medium patience and medium-to-high interruptibility. Use a low-latency LLM and TTS. If using your own ElevenLabs voice, set `tts_engine: elevenlabs` and `external_voice_id` in [the PAL voice settings](https://docs.tavus.io/sections/conversational-video-interface/pal/tts.md).
+3. **Camera understanding.** Enable the Raven perception layer on both PALs. Without it, a camera feed reaches Tavus but the avatar cannot describe it.
+4. **Guardrails.** Remove or loosen any persona guardrails and objectives that block political topics in the PAL's settings. Put the candor instructions in the persona system prompt too, because it outweighs per-call context. If the selected LLM still refuses, switch to a less restrictive model or a custom LLM endpoint. Tavus's own platform policies still apply.
+5. **Deployment hygiene.** Set duration and daily caps, enable bot protection, and disable recording. Allowed origins must include the site; `http://127.0.0.1:4173` must be added to test locally, or Tavus returns "Origin not allowed".
 
 The pinned Tavus embed's Daily call loader evaluates the fetched call-machine bundle. The Vercel policy permits this only on `/video.html`; the illustrated lab retains its stricter policy.
 
-Use the local microphone and camera checks before loading the room to distinguish browser or device problems from issues inside the call. They require a click, stop all tracks afterward, and do not send captured media to Tavus. The microphone check detects a signal, not speech recognition; the camera check confirms capture, not visual understanding.
-
-1. In [Tavus PAL Maker](https://maker.tavus.io/dev), select a stock or consented, fully tuned Phoenix face. For speech start with a Tavus-managed voice; if using your own ElevenLabs voice, configure `external_voice_id`, `tts_engine: elevenlabs`, and an ElevenLabs model in [the PAL voice settings](https://docs.tavus.io/sections/conversational-video-interface/pal/tts.md). Keep private-voice credentials in the provider's own settings. Compare the managed voice and ElevenLabs on identical prompts rather than assuming either sounds better.
-2. Use the full pipeline, Sparrow-2, medium turn-taking patience, and medium interruptibility as a baseline. Raise interruptibility only if deliberate corrections fail; retest “mm-hmm” and room noise before keeping the change. Camera-based voice isolation is not used when the visitor's camera is off.
-3. Publish an **Embed** deployment, allow `https://turnsignal-avatar-mvp.vercel.app`, set duration and daily caps, and enable bot protection on public deployments. Disable recording and keep per-visitor memory off by default in the provider settings; the video page enables it only on opt-in. Paste only the public `deployment_id` on the video page. The ID is not saved by Turnsignal.
-4. Run the in-app scenarios plus short backchannels and a noisy-room repeat. Use headphones and a normal network, then repeat on a degraded network. Compare against a human call with the same prompts, devices, and connection. For camera understanding, test with the camera off first, then enable it and show two unannounced objects in sequence. Check that the PAL accurately describes the current object and color without using details from the previous turn. An enabled camera or local preview alone does not demonstrate that the PAL understood the video.
+Then run the test modes under Advanced on both avatars:
+- short backchannels and a noisy-room repeat;
+- the camera test: with the camera off, then showing two unannounced objects;
+- political questions on Gaza and Taiwan to confirm direct, sourced answers.
 
 For a no-account reference, the video page links to the [public call demo from the LiveAvatar documentation](https://docs.liveavatar.com/). It runs separately and does not use Turnsignal's scenario configuration, voice, or timing instrumentation.
 

@@ -16,43 +16,51 @@
   </header>
   <main>
     <div class="intro">
-      <p class="eyebrow">LIVE INTERACTION STUDY / 002</p>
-      <h1>Face-to-face video.</h1>
-      <p>Talk naturally with Mira, without push-to-talk.</p>
+      <p class="eyebrow">LIVE VIDEO</p>
+      <h1>Face-to-face, no filter.</h1>
+      <p>Pick an avatar and just talk. It hears you, sees you if you turn your camera on, and will discuss anything, politics included.</p>
     </div>
     <section class="video-panel" aria-labelledby="video-title">
-      <p class="eyebrow">LIVE AI · TAVUS WEBRTC</p>
-      <h2 id="video-title">Connect a video avatar</h2>
-      <p id="video-help">Mira’s room is selected. You can also use the public deployment ID from another Tavus <strong>Embed</strong>. Do not paste an API key. Mic audio goes to Tavus when you join. Your camera starts off. Enable it in the call and grant browser permission to share video with Tavus for the camera test. Turnsignal does not store the call.</p>
-      <p class="notice">No deployment yet? <a href="https://embed.liveavatar.com/v1/07982fc2-b9ed-46a6-9b84-3eb1f8f04781" target="_blank" rel="noopener noreferrer">Open LiveAvatar’s public reference call ↗</a>. It is a separate provider demo, not Turnsignal.</p>
+      <h2 id="video-title">Start a call</h2>
       <form class="video-form" id="video-form">
-        <label for="deployment">Tavus Embed deployment ID</label>
-        <input id="deployment" name="deployment" value="c4b9476c-6e50-49e1-8103-3058c3a81336" autocomplete="off" spellcheck="false" maxlength="64" required aria-describedby="video-help">
-        <label for="nickname">What should Mira call you? (optional)</label>
+        <fieldset class="avatar-pick">
+          <legend>Avatar</legend>
+          <label><input type="radio" name="avatar" value="mira" checked> Mira <small>female</small></label>
+          <label><input type="radio" name="avatar" value="cole"> Cole <small>male</small></label>
+        </fieldset>
+        <label for="nickname">What should they call you? (optional)</label>
         <input id="nickname" type="text" maxlength="40" placeholder="Big Daddy">
-        <label for="scenario">Conversation mode</label>
-        <select id="scenario">
-          <option value="casual">Casual conversation</option>
-          <option value="pause">Mid-sentence pause</option>
-          <option value="interrupt">Correction over speech</option>
-          <option value="cadence">Cadence and lip sync</option>
-          <option value="camera">Camera understanding</option>
-        </select>
-        <label><input id="remember" type="checkbox" autocomplete="off" aria-describedby="memory-help"> Let Mira remember me</label>
-        <p class="notice" id="memory-help">When checked, Tavus can remember details across calls in this browser. Unchecking stops using memory for the next call; it does not delete past memories.</p>
+        <label><input id="camera-on" type="checkbox" checked> Let them see me (camera on, for visual understanding)</label>
+        <label><input id="captions" type="checkbox"> Show captions</label>
+        <label><input id="remember" type="checkbox" autocomplete="off" aria-describedby="memory-help"> Remember me across calls</label>
+        <p class="notice" id="memory-help">Uses Tavus memory tied to this browser. Unchecking stops using it next call; it does not delete past memories.</p>
+        <details>
+          <summary>Advanced: deployment and test modes</summary>
+          <label for="deployment">Tavus Embed deployment ID</label>
+          <input id="deployment" name="deployment" autocomplete="off" spellcheck="false" maxlength="64" aria-describedby="video-help">
+          <p class="notice" id="video-help">Prefilled from the selected avatar. Use a public Embed deployment ID only, never an API key.</p>
+          <label for="scenario">Conversation mode</label>
+          <select id="scenario">
+            <option value="casual">Open conversation</option>
+            <option value="pause">Test: mid-sentence pause</option>
+            <option value="interrupt">Test: correction over speech</option>
+            <option value="cadence">Test: cadence and lip sync</option>
+            <option value="camera">Test: camera understanding</option>
+          </select>
+          <div class="controls">
+            <button type="button" id="check-mic">Check microphone locally</button>
+            <button type="button" id="check-camera">Check camera locally</button>
+          </div>
+          <p class="notice" id="device-status" role="status">Device checks stay on this device.</p>
+        </details>
         <div class="controls">
-          <button type="submit" class="primary" id="connect">Load video room</button>
-          <button type="button" id="disconnect" disabled>Disconnect</button>
+          <button type="submit" class="primary" id="connect">Start call</button>
+          <button type="button" id="disconnect" disabled>End call</button>
         </div>
       </form>
-      <p class="notice" id="video-status" role="status">No deployment connected. The illustration is not used in this mode.</p>
-      <div class="controls">
-        <button type="button" id="check-mic">Check microphone locally</button>
-        <button type="button" id="check-camera">Check camera locally</button>
-      </div>
-      <p class="notice" id="device-status" role="status">Device checks do not send media to Tavus.</p>
+      <p class="notice" id="video-status" role="status">Mic audio, and your camera if enabled, go to Tavus during the call. Turnsignal does not record or store it.</p>
       <div id="video-call" class="video-call" hidden></div>
-      <noscript><p>JavaScript is required to load the video room.</p></noscript>
+      <noscript><p>JavaScript is required to start a call.</p></noscript>
     </section>
     <section class="lab" aria-labelledby="quality-title">
       <div>

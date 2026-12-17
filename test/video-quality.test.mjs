@@ -2,14 +2,25 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { conversationOptions, deploymentId, speakingMetrics } from '../public/video-quality.mjs';
 
-test('uses the chosen nickname in the greeting and context without changing the selected mode', () => {
+test('uses the chosen nickname and avatar in the greeting and context without changing the selected mode', () => {
   const casual = conversationOptions('casual', ' Big Daddy ');
+  assert.match(casual.context, /Your name is Mira\./);
   assert.match(casual.context, /not a workplace exercise/);
   assert.match(casual.context, /chosen nickname is "Big Daddy"/);
-  assert.equal(casual.greeting, 'Hey, Big Daddy! I’m Mira, your AI conversation partner.');
-  const practice = conversationOptions('pause', '  ');
-  assert.equal(practice.greeting, undefined);
-  assert.match(practice.context, /deadline discussion/);
+  assert.equal(casual.greeting, 'Hey, Big Daddy! I’m Mira. What’s on your mind?');
+  const male = conversationOptions('pause', '  ', 'cole');
+  assert.equal(male.greeting, 'Hey! I’m Cole. What’s on your mind?');
+  assert.match(male.context, /Your name is Cole\..*deadline discussion/);
+  assert.doesNotMatch(male.context, /nickname/);
+});
+
+test('every mode tells the avatar to engage on political topics and use live video', () => {
+  for (const mode of ['casual', 'camera']) {
+    const { context } = conversationOptions(mode, '', 'cole');
+    assert.match(context, /Never refuse or deflect a topic because it is political/);
+    assert.match(context, /Israel and Palestine, Gaza, Taiwan/);
+    assert.match(context, /what the live video actually shows/);
+  }
 });
 
 function event(metrics, action, role, time, interrupted = false) {
