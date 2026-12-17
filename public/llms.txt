@@ -1,0 +1,11 @@
+# Turnsignal
+
+> Turnsignal is an independent browser prototype for practicing difficult conversations with an expressive AI practice partner. It is built by Dev Cabin Technologies (https://devcabin.tech).
+
+## Pages
+- [Illustrated lab](https://turnsignal.devcabin.tech/): rehearse difficult conversations with Mira, an illustrated AI practice partner. Scripted practice works with no app backend, accounts or camera access; an opt-in on-device AI mode works in eligible desktop Chrome. A turn-taking lab replays pauses and interruptions.
+- [Live video](https://turnsignal.devcabin.tech/video.html): a live video pilot. Pick an avatar (Mira or Cole) and talk face to face; it uses Tavus for browser calls and optional camera sharing.
+
+## Notes
+- Chat and timing samples are kept in page memory. Turnsignal does not upload microphone recordings itself; the browser's speech recognition service may process audio remotely.
+- Generated replies can be inaccurate. Don't use the demo for sensitive conversations.
