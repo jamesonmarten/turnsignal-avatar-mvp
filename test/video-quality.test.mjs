@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { conversationOptions, deploymentId, speakingMetrics } from '../public/video-quality.mjs';
+import { billedSeconds, conversationOptions, deploymentId, formatClock, speakingMetrics, usageMeter } from '../public/video-quality.mjs';
 
 test('uses the chosen nickname and avatar in the greeting and context without changing the selected mode', () => {
   const casual = conversationOptions('casual', ' Big Daddy ');
@@ -72,4 +72,30 @@ test('a short backchannel fully inside PAL speech is not a reply gap sample', ()
   event(metrics, 'stopped', 'pal', 450);
   event(metrics, 'started', 'pal', 600);
   assert.deepEqual(metrics.results(), { reply: null, barge: null });
+});
+
+test('billing applies the 30-second minimum and 6-second rounding', () => {
+  assert.equal(billedSeconds(0), 0);
+  assert.equal(billedSeconds(4), 30);
+  assert.equal(billedSeconds(62), 60);
+  assert.equal(billedSeconds(64), 66);
+  assert.equal(formatClock(299.2), '5:00');
+  assert.equal(formatClock(-3), '0:00');
+});
+
+test('usage meter estimates cost and grows LLM input with conversation history', () => {
+  const meter = usageMeter({ rate: 0.35, contextTokens: 100 });
+  const say = (role, speech) => meter.observe({ event_type: 'conversation.utterance', properties: { role, speech } });
+  say('user', 'a'.repeat(40));
+  say('replica', 'b'.repeat(80));
+  say('user', 'c'.repeat(40));
+  say('replica', 'd'.repeat(40));
+  meter.observe({ event_type: 'conversation.started_speaking', properties: { role: 'user' } });
+  const report = meter.report(120);
+  assert.equal(report.avatarTurns, 2);
+  assert.equal(report.estLlmInputTokens, 110 + 140);
+  assert.equal(report.estLlmTotalTokens, 250 + 30);
+  assert.equal(report.estTokensPerMinute, 140);
+  assert.equal(report.costUsd, 0.7);
+  assert.equal(report.costPerMinuteUsd, 0.35);
 });

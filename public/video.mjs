@@ -1,4 +1,4 @@
-import { avatars, conversationOptions, deploymentId, scenarios, speakingMetrics } from './video-quality.mjs';
+import { avatars, conversationOptions, defaultCallSeconds, deploymentId, estimateTokens, formatClock, plans, scenarios, speakingMetrics, usageMeter } from './video-quality.mjs';
 
 const $ = id => document.getElementById(id);
 const form = $('video-form');
@@ -17,6 +17,109 @@ const deviceStatus = $('device-status');
 const deviceButtons = [$('check-mic'), $('check-camera')];
 let session;
 let sdk;
+const deploymentInfo = new Map();
+// Change to plans.growth or plans.business to match your Tavus plan.
+const ratePerMinute = plans.builder;
+
+function fetchDeployment(id) {
+  if (!deploymentInfo.has(id)) {
+    const request = fetch(`https://tavusapi.com/v2/deployments/${encodeURIComponent(id)}/init`)
+      .then(response => (response.ok ? response.json() : null))
+      .catch(() => null);
+    deploymentInfo.set(id, request);
+  }
+  return deploymentInfo.get(id);
+}
+
+async function showDeployment() {
+  const id = deploymentId(input.value);
+  const limits = $('call-limits');
+  if (!id) {
+    limits.textContent = '';
+    return;
+  }
+  const info = await fetchDeployment(id);
+  if (deploymentId(input.value) !== id) return;
+  const max = info?.limits?.max_call_duration ?? defaultCallSeconds;
+  const daily = info?.limits?.daily_call_limit_per_user;
+  limits.textContent = `Calls last up to ${formatClock(max)}${daily ? `, ${daily} per day` : ''}. A countdown shows the time left, and the avatar wraps up before time runs out.`;
+}
+
+function loadThumbnails() {
+  for (const [key, avatar] of Object.entries(avatars)) {
+    const id = deploymentId(avatar.deploymentId);
+    if (!id) continue;
+    void fetchDeployment(id).then(info => {
+      const url = info?.replica_thumbnail_image_url;
+      if (!url?.startsWith('https://')) return;
+      const img = $(`thumb-${key}`);
+      img.src = url;
+      img.hidden = false;
+    });
+  }
+}
+
+function startClock(current, maxSeconds) {
+  const bar = $('call-bar');
+  const startedAt = performance.now();
+  let wrapped = false;
+  current.elapsed = () => (performance.now() - startedAt) / 1000;
+  bar.hidden = false;
+  function tick() {
+    const elapsed = current.elapsed();
+    const left = maxSeconds - elapsed;
+    $('call-clock').textContent = formatClock(elapsed);
+    $('call-remaining').textContent = `${formatClock(left)} left`;
+    $('call-progress').style.width = `${Math.min(100, elapsed / maxSeconds * 100)}%`;
+    bar.toggleAttribute('data-warn', left <= 60);
+    bar.toggleAttribute('data-critical', left <= 20);
+    if (!wrapped && left <= 45) {
+      wrapped = true;
+      status.textContent = `Under a minute left. ${current.avatarName} will wrap up.`;
+      send(current, {
+        event_type: 'conversation.append_llm_context',
+        properties: { context: 'This call ends automatically in about 40 seconds. Finish your current thought, briefly wrap up, and say a warm goodbye. Mention they can start a new call to keep talking.' },
+      });
+    }
+  }
+  tick();
+  current.clock = setInterval(tick, 1000);
+  current.costLog = setInterval(() => logUsage(current, 'running'), 15000);
+}
+
+function stopClock(current) {
+  clearInterval(current.clock);
+  clearInterval(current.costLog);
+  current.clock = current.costLog = undefined;
+}
+
+function send(current, message) {
+  try {
+    if (typeof current.embed?.sendMessage === 'function') current.embed.sendMessage(message);
+  } catch (error) {
+    console.warn('[Turnsignal] Could not send message to the call', error);
+  }
+}
+
+function logUsage(current, label) {
+  if (!current.elapsed) return;
+  const report = current.usage.report(current.elapsed());
+  console.groupCollapsed(`[Turnsignal] ${label}: ${report.elapsed} · $${report.costUsd.toFixed(3)} · $${report.costPerMinuteUsd.toFixed(3)}/min · ~${report.estTokensPerMinute} tokens/min`);
+  console.table(report);
+  console.info(`Cost uses Tavus pay-as-you-go at $${ratePerMinute}/min (30 s minimum, 6 s rounding); plan minutes are billed first. Tokens are estimates from transcripts (~4 chars/token); Tavus does not report actual LLM tokens to the browser.`);
+  console.groupEnd();
+}
+
+function addTranscript(current, role, text) {
+  if (!text?.trim()) return;
+  const item = document.createElement('li');
+  const who = document.createElement('b');
+  who.textContent = role === 'user' ? 'You: ' : `${current.avatarName}: `;
+  item.append(who, text);
+  $('transcript').append(item);
+  $('transcript-panel').hidden = false;
+  item.scrollIntoView({ block: 'nearest' });
+}
 
 async function checkDevice(kind) {
   const microphone = kind === 'microphone';
@@ -110,6 +213,11 @@ async function disconnect(message = 'Video room disconnected.') {
   const current = session;
   session = undefined;
   clearTimeout(current.timer);
+  if (current.clock) {
+    logUsage(current, 'call summary');
+    stopClock(current);
+  }
+  $('call-bar').hidden = true;
   $('disconnect').disabled = true;
   status.textContent = 'Closing video room…';
   try {
@@ -138,8 +246,14 @@ form.addEventListener('submit', async event => {
     input.focus();
     return;
   }
-  const current = { metrics: speakingMetrics(), connected: false };
   const { context, greeting } = conversationOptions(scenario.value, nickname.value, avatarKey);
+  const current = {
+    metrics: speakingMetrics(),
+    usage: usageMeter({ rate: ratePerMinute, contextTokens: estimateTokens(context) }),
+    connected: false,
+    avatarName: avatar.name,
+  };
+  const limits = fetchDeployment(id);
   const memoryEnabled = remember.checked;
   const camera = cameraOn.checked && scenario.value !== 'camera';
   const showCaptions = captions.checked;
@@ -177,14 +291,24 @@ form.addEventListener('submit', async event => {
       status.textContent = `Joining ${avatar.name}… allow microphone${camera ? ' and camera' : ''} access if asked, or press Start in the player.`;
       if (typeof embed.startConversation === 'function') embed.startConversation();
     });
-    on('conversation-started', () => {
+    on('conversation-started', async () => {
       current.connected = true;
+      $('transcript').replaceChildren();
+      const max = (await limits)?.limits?.max_call_duration ?? defaultCallSeconds;
+      if (session !== current || !current.connected) return;
+      startClock(current, max);
+      console.info(`[Turnsignal] Call started with ${avatar.name}. Max ${formatClock(max)}. Usage logs every 15 s.`);
       current.metrics = speakingMetrics();
       renderMetrics(current.metrics);
       status.textContent = `Live with ${avatar.name}. Just talk; interrupt anytime.`;
     });
     on('conversation-ended', () => {
       current.connected = false;
+      if (current.clock) {
+        logUsage(current, 'call summary');
+        stopClock(current);
+      }
+      $('call-bar').hidden = true;
       status.textContent = 'Call ended. Review the quality check and timing samples below.';
     });
     on('mode-change', detail => {
@@ -203,6 +327,8 @@ form.addEventListener('submit', async event => {
     on('protocol-message', detail => {
       if (!current.connected) return;
       current.metrics.observe(detail, performance.now());
+      current.usage.observe(detail);
+      if (detail?.event_type === 'conversation.utterance') addTranscript(current, detail.properties?.role, detail.properties?.speech);
       renderMetrics(current.metrics);
     });
     current.timer = setTimeout(() => {
@@ -217,6 +343,7 @@ form.addEventListener('submit', async event => {
 
 function showAvatar() {
   input.value = avatars[selectedAvatar()].deploymentId;
+  void showDeployment();
 }
 
 function showScenario() {
@@ -226,6 +353,8 @@ function showScenario() {
 scenario.addEventListener('change', showScenario);
 avatarInputs.forEach(radio => radio.addEventListener('change', showAvatar));
 showAvatar();
+loadThumbnails();
+input.addEventListener('change', () => void showDeployment());
 deviceButtons[0].addEventListener('click', () => void checkDevice('microphone'));
 deviceButtons[1].addEventListener('click', () => void checkDevice('camera'));
 showScenario();

@@ -101,3 +101,62 @@ export function speakingMetrics() {
     results: () => ({ reply: summary(gaps), barge: summary(barges) }),
   };
 }
+
+// Tavus pay-as-you-go conversational video rates in USD per minute (tavus.io/pricing, Dec 2026).
+export const plans = { builder: 0.35, growth: 0.31, business: 0.26 };
+export const defaultCallSeconds = 300;
+
+export function formatClock(seconds) {
+  const s = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// Tavus bills each conversation with a 30-second minimum, rounded to the nearest 6 seconds.
+export function billedSeconds(seconds) {
+  if (!(seconds > 0)) return 0;
+  return Math.max(30, Math.round(seconds / 6) * 6);
+}
+
+export const estimateTokens = text => Math.ceil(String(text ?? '').trim().length / 4);
+
+// Tavus does not report token usage to the browser, so tokens are estimated from transcripts (~4 chars per token).
+export function usageMeter({ rate = plans.builder, contextTokens = 0 } = {}) {
+  let user = 0;
+  let avatar = 0;
+  let input = 0;
+  let turns = 0;
+  return {
+    observe(detail) {
+      if (detail?.event_type !== 'conversation.utterance') return;
+      const { role, speech } = detail.properties ?? {};
+      const tokens = estimateTokens(speech);
+      if (role === 'user') {
+        user += tokens;
+      } else if (role === 'replica' || role === 'pal' || role === 'agent') {
+        input += contextTokens + user + avatar;
+        avatar += tokens;
+        turns += 1;
+      }
+    },
+    report(elapsedSeconds) {
+      const minutes = elapsedSeconds / 60;
+      const billed = billedSeconds(elapsedSeconds);
+      const cost = billed / 60 * rate;
+      const total = input + avatar;
+      const perMinute = value => (minutes > 0 ? Math.round(value / minutes) : 0);
+      return {
+        elapsed: formatClock(elapsedSeconds),
+        billedSeconds: billed,
+        ratePerMinute: rate,
+        costUsd: Math.round(cost * 10000) / 10000,
+        costPerMinuteUsd: minutes > 0 ? Math.round(cost / minutes * 10000) / 10000 : 0,
+        avatarTurns: turns,
+        userSpeechTokens: user,
+        avatarSpeechTokens: avatar,
+        estLlmInputTokens: input,
+        estLlmTotalTokens: total,
+        estTokensPerMinute: perMinute(total),
+      };
+    },
+  };
+}

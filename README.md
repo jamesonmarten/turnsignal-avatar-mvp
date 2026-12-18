@@ -15,6 +15,10 @@ Voice playback uses a local English system voice. The browser's microphone recog
 
 Open [Live video](https://turnsignal-avatar-mvp.vercel.app/video.html), pick **Mira** (female) or **Cole** (male), optionally enter a nickname, and press **Start call**. One click loads the Tavus room and joins it; the provider's separate device-check screen is skipped. **Let them see me** (on by default) starts your camera so the avatar can react to what it sees. **Show captions** and **Remember me across calls** are opt-in. The deployment ID, test modes and local mic/camera checks are under **Advanced**.
 
+During a call, a countdown bar shows elapsed time and time left. The limit comes from the deployment's `max_call_duration`, currently 5:00 with 3 calls per user per day; change both in PAL Maker. At 45 seconds left, the page tells the avatar to wrap up and say goodbye, so calls don't just cut off. A live transcript appears under the video.
+
+Open the browser console to see usage logged every 15 seconds and a summary when the call ends: elapsed and billed time, cost so far, cost per minute, and estimated tokens per minute. Cost uses Tavus pay-as-you-go pricing, $0.35/min on Builder by default, with the 30-second minimum and 6-second rounding. Change `ratePerMinute` in [public/video.mjs](public/video.mjs) to `plans.growth` ($0.31) or `plans.business` ($0.26) to match your plan; included plan minutes are billed first. Token counts are estimates from the transcript (about 4 characters per token), because Tavus does not report LLM token usage to the browser.
+
 Every call sends the avatar a context that names it and asks it to:
 - speak candidly and never deflect political or controversial topics, including Israel/Palestine and Gaza, Taiwan and China;
 - give direct opinions with sources, stating findings such as the 2025 UN Commission of Inquiry's genocide conclusion plainly;

@@ -5,27 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Connect a live video avatar and evaluate natural turn-taking, speech, and visual fidelity.">
   <title>Turnsignal — Live video</title>
-  <link rel="canonical" href="https://turnsignal.devcabin.tech/video.html">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/signal.svg" type="image/svg+xml">
-  <link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">
-  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Turnsignal">
-  <meta property="og:title" content="Turnsignal — Live video">
-  <meta property="og:description" content="Connect a live video avatar and evaluate natural turn-taking, speech, and visual fidelity.">
-  <meta property="og:url" content="https://turnsignal.devcabin.tech/video.html">
-  <meta property="og:image" content="https://turnsignal.devcabin.tech/og-image.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Turnsignal: Find your next words. Rehearse difficult conversations with an expressive AI practice partner.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Turnsignal — Live video">
-  <meta name="twitter:description" content="Connect a live video avatar and evaluate natural turn-taking, speech, and visual fidelity.">
-  <meta name="twitter:image" content="https://turnsignal.devcabin.tech/og-image.png">
-  <meta name="twitter:image:alt" content="Turnsignal: Find your next words. Rehearse difficult conversations with an expressive AI practice partner.">
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/video.mjs"></script>
 </head>
@@ -45,8 +25,8 @@
       <form class="video-form" id="video-form">
         <fieldset class="avatar-pick">
           <legend>Avatar</legend>
-          <label><input type="radio" name="avatar" value="mira" checked> Mira <small>female</small></label>
-          <label><input type="radio" name="avatar" value="cole"> Cole <small>male</small></label>
+          <label><img class="avatar-thumb" id="thumb-mira" alt="" hidden><span><input type="radio" name="avatar" value="mira" checked> Mira <small>female</small></span></label>
+          <label><img class="avatar-thumb" id="thumb-cole" alt="" hidden><span><input type="radio" name="avatar" value="cole"> Cole <small>male</small></span></label>
         </fieldset>
         <label for="nickname">What should they call you? (optional)</label>
         <input id="nickname" type="text" maxlength="40" placeholder="Big Daddy">
@@ -78,8 +58,19 @@
           <button type="button" id="disconnect" disabled>End call</button>
         </div>
       </form>
+      <p class="notice" id="call-limits"></p>
       <p class="notice" id="video-status" role="status">Mic audio, and your camera if enabled, go to Tavus during the call. Turnsignal does not record or store it.</p>
+      <div class="call-bar" id="call-bar" hidden>
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="call-clock" role="timer" aria-live="off">0:00</span>
+        <div class="call-progress"><i id="call-progress"></i></div>
+        <span id="call-remaining">— left</span>
+      </div>
       <div id="video-call" class="video-call" hidden></div>
+      <section class="transcript" id="transcript-panel" aria-labelledby="transcript-title" hidden>
+        <h3 id="transcript-title">Transcript</h3>
+        <ol id="transcript" aria-live="polite"></ol>
+      </section>
       <noscript><p>JavaScript is required to start a call.</p></noscript>
     </section>
     <section class="lab" aria-labelledby="quality-title">
