@@ -1,4 +1,4 @@
-// Paste a public Tavus Embed deployment ID here once each avatar is published in PAL Maker.
+// Public Tavus Embed deployment IDs. Visitors can also attach one per browser via Advanced or ?cole=<id>.
 export const avatars = {
   mira: { name: 'Mira', label: 'Mira (female)', deploymentId: 'c4b9476c-6e50-49e1-8103-3058c3a81336' },
   cole: { name: 'Cole', label: 'Cole (male)', deploymentId: '' },

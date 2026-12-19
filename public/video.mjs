@@ -46,8 +46,8 @@ async function showDeployment() {
 }
 
 function loadThumbnails() {
-  for (const [key, avatar] of Object.entries(avatars)) {
-    const id = deploymentId(avatar.deploymentId);
+  for (const key of Object.keys(avatars)) {
+    const id = deploymentId(avatarId(key));
     if (!id) continue;
     void fetchDeployment(id).then(info => {
       const url = info?.replica_thumbnail_image_url;
@@ -242,7 +242,7 @@ form.addEventListener('submit', async event => {
     advanced.open = true;
     status.textContent = input.value.trim()
       ? 'Enter a public Tavus Embed deployment ID (not a URL, PAL ID, or API key).'
-      : `${avatar.name} needs a Tavus deployment. Publish an Embed with a ${avatarKey === 'cole' ? 'male' : 'female'} face in PAL Maker, then paste its deployment ID here.`;
+      : `${avatar.name} needs a Tavus deployment. Publish an Embed with a ${avatarKey === 'cole' ? 'male' : 'female'} face in PAL Maker, then paste its deployment ID here. It is saved in this browser.`;
     input.focus();
     return;
   }
@@ -341,8 +341,29 @@ form.addEventListener('submit', async event => {
   }
 });
 
+const savedKey = key => `turnsignal:deployment:${key}`;
+
+function storedId(key) {
+  try { return deploymentId(localStorage.getItem(savedKey(key)) ?? ''); } catch { return null; }
+}
+
+function saveId(key, id) {
+  try {
+    if (id && id !== avatars[key].deploymentId) localStorage.setItem(savedKey(key), id);
+    else localStorage.removeItem(savedKey(key));
+  } catch {}
+}
+
+// A ?cole=<id> or ?mira=<id> link attaches a deployment to that avatar in this browser.
+for (const key of Object.keys(avatars)) {
+  const id = deploymentId(new URLSearchParams(location.search).get(key) ?? '');
+  if (id) saveId(key, id);
+}
+
+const avatarId = key => storedId(key) ?? avatars[key].deploymentId;
+
 function showAvatar() {
-  input.value = avatars[selectedAvatar()].deploymentId;
+  input.value = avatarId(selectedAvatar());
   void showDeployment();
 }
 
@@ -354,7 +375,12 @@ scenario.addEventListener('change', showScenario);
 avatarInputs.forEach(radio => radio.addEventListener('change', showAvatar));
 showAvatar();
 loadThumbnails();
-input.addEventListener('change', () => void showDeployment());
+input.addEventListener('change', () => {
+  const id = deploymentId(input.value);
+  if (id || !input.value.trim()) saveId(selectedAvatar(), id);
+  void showDeployment();
+  loadThumbnails();
+});
 deviceButtons[0].addEventListener('click', () => void checkDevice('microphone'));
 deviceButtons[1].addEventListener('click', () => void checkDevice('camera'));
 showScenario();
